@@ -5,7 +5,7 @@ from keras.layers import *
 
 
 class NeuralNet:
-    def __init__(self, nlayers=None, filter_size=None, N=None):
+    def __init__(self, nlayers=None, filter_size=None, n_filters=None, N=None):
         self.ytest = None
         self.ytrain = None
         self.xtest = None
@@ -13,6 +13,7 @@ class NeuralNet:
         self.xtrain = None
         self.nlayers = nlayers
         self.filter_size = filter_size
+        self.nfilters = n_filters
         self.N = N
 
     def make_input(self, xin, yin):
@@ -63,6 +64,21 @@ class NeuralNet:
         model.add(Conv1D(5, 3, activation='relu', input_shape=(nvars + 2 * offset, 2)))
         model.add(Conv1D(5, 3, activation='relu'))
         model.add(Conv1D(1, 3, activation=None))
+        self.model = model
+
+    def buildmodel_adjust(self):
+        """
+        Build keras model with adjustable number of layers and filter size
+        """
+
+        nvars = self.N
+        offset = self.nlayers * (self.filter_size - 1) / 2
+        offset = int(offset)
+        model = Sequential()
+        model.add(Conv1D(self.nfilters, self.filter_size, activation='relu', input_shape=(nvars + 2 * offset, 2)))
+        for _ in range(self.nlayers - 2):
+            model.add(Conv1D(self.nfilters, self.filter_size, activation='relu'))
+        model.add(Conv1D(1, self.filter_size, activation=None))
         self.model = model
 
     def train(self, training_fraction, nepochs, optimizer, experiment):
